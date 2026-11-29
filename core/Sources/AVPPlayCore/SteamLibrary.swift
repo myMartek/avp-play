@@ -311,6 +311,10 @@ public enum SteamDraft {
             return ("content-bundle", "android-files/\(folder)")
         }
         let base = DraftRecipe.packageFolder(package: package)
+        // Ein Ordner `obb` ganz oben im Depot ist der OBB-Ordner des Pakets: Escape Simulator liefert seine
+        // Asset-Bundles als `obb/assets/…` aus und sucht sie unter `Android/obb/<Paket>/assets/…`.
+        if lowerFolder == "obb" { return ("content-bundle", base) }
+        if lowerFolder.hasPrefix("obb/") { return ("content-bundle", "\(base)/\(folder.dropFirst(4))") }
         return ("content-bundle", folder.isEmpty ? base : "\(base)/\(folder)")
     }
 

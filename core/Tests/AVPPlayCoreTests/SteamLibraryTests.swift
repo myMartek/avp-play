@@ -198,6 +198,12 @@ final class SteamLibraryTests: XCTestCase {
         XCTAssertEqual(SteamDraft.placement(of: .init(path: "bundles/a.bundle", size: 1), package: pkg).dest,
                        "android-files/Android/obb/com.polyarc.Moss2/bundles")
         XCTAssertEqual(SteamDraft.placement(of: .init(path: "a.bundle", size: 1), package: pkg).dest, "android-files/Android/obb/com.polyarc.Moss2")
+        // Ein Ordner `obb` ganz oben ist der OBB-Ordner des Pakets (Escape Simulator: obb/assets/*.bundle).
+        XCTAssertEqual(SteamDraft.placement(of: .init(path: "obb/assets/vr.bundle", size: 1), package: pkg).dest,
+                       "android-files/Android/obb/com.polyarc.Moss2/assets")
+        XCTAssertEqual(SteamDraft.placement(of: .init(path: "OBB/a.bundle", size: 1), package: pkg).dest, "android-files/Android/obb/com.polyarc.Moss2")
+        XCTAssertEqual(SteamDraft.placement(of: .init(path: "obbdata/a.bundle", size: 1), package: pkg).dest,
+                       "android-files/Android/obb/com.polyarc.Moss2/obbdata")
     }
 
     func testDraftCarriesChecksumsAndTheSteamSource() throws {
