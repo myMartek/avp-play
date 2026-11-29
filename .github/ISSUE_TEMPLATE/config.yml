@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Questions and chat on Discord
+    url: https://discord.gg/gF5zAC8g3e
+    about: Ask how something works or whether a game runs, in #help. German speakers – #deutsch.
+  - name: User guide (wiki)
+    url: https://github.com/myMartek/avp-play/wiki
+    about: Setup and everyday use step by step, in English and German.

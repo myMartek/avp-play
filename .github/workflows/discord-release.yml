@@ -1,0 +1,54 @@
+# Posts every published release to the AVP Play Discord.
+# Full releases go to #releases, pre-releases (betas) to #beta-releases.
+#
+# Setup (Settings › Secrets and variables › Actions):
+#   secret   DISCORD_WEBHOOK_RELEASES   webhook URL of #releases
+#   secret   DISCORD_WEBHOOK_BETA       webhook URL of #beta-releases (optional)
+#   variable DISCORD_RELEASE_ROLE       id of the "Release Ping" role (optional)
+#   variable DISCORD_BETA_ROLE          id of the "Beta Tester" role (optional)
+#
+# Run it by hand (Actions › Discord release post › Run workflow) to preview or re-post a release.
+name: Discord release post
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v1.10.29
+        required: true
+      dry_run:
+        description: Only show the message in the log, do not post it
+        type: boolean
+        default: true
+      ping:
+        description: Ping the role (off for a re-post)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-release-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Post to Discord
+        run: python3 .github/scripts/discord-release.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PING: ${{ github.event_name == 'release' || inputs.ping }}
+          DISCORD_WEBHOOK_RELEASES: ${{ secrets.DISCORD_WEBHOOK_RELEASES }}
+          DISCORD_WEBHOOK_BETA: ${{ secrets.DISCORD_WEBHOOK_BETA }}
+          DISCORD_RELEASE_ROLE: ${{ vars.DISCORD_RELEASE_ROLE }}
+          DISCORD_BETA_ROLE: ${{ vars.DISCORD_BETA_ROLE }}
