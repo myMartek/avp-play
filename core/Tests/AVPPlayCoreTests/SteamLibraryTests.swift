@@ -217,13 +217,51 @@ final class SteamLibraryTests: XCTestCase {
         XCTAssertNil(SteamDraft.appId(of: "store-2059670"))
     }
 
-    func testDraftRefusesTwoFilesOfTheSameName() {
+    func testDraftKeepsTwoFilesOfTheSameNameApart() throws {
         let files = [SteamDraft.DepotFile(path: "Moss2-arm64.apk", size: 1),
-                     SteamDraft.DepotFile(path: "a/data.bin", size: 1), SteamDraft.DepotFile(path: "b/data.bin", size: 1)]
-        XCTAssertThrowsError(try SteamDraft.make(app: app, files: files, package: "p", versionCode: 1, versionName: "", target: "x2059670",
-                                                 minCommit: "") { _ in String(repeating: "b", count: 64) }) { error in
-            XCTAssertEqual(error as? SteamDraftError, .duplicateName("data.bin"))
+                     SteamDraft.DepotFile(path: "a/data.bin", size: 1), SteamDraft.DepotFile(path: "b/c/data.bin", size: 2),
+                     SteamDraft.DepotFile(path: "data.bin", size: 3)]
+        let recipe = try SteamDraft.make(app: app, files: files, package: "p", versionCode: 1, versionName: "", target: "x2059670",
+                                         minCommit: "") { _ in String(repeating: "b", count: 64) }
+        let data = recipe.files.filter { $0.role == "content-bundle" }
+        XCTAssertEqual(data.map(\.name), ["data.bin", "b_c__data.bin", "root__data.bin"])
+        XCTAssertEqual(data.map { StagePlan.destination(for: $0) }, [
+            "Documents/android-files/Android/obb/p/a/data.bin",
+            "Documents/android-files/Android/obb/p/b/c/data.bin",
+            "Documents/android-files/Android/obb/p/data.bin",
+        ], "on the device each file is called as in the depot again")
+        XCTAssertEqual(SteamDraft.storeName(for: .init(path: "x/data.bin", size: 1), taken: ["x__data.bin"]), "x__data.bin-2")
+        XCTAssertEqual(SteamDraft.storeName(for: .init(path: ".hidden/data.bin", size: 1), taken: []), "_.hidden__data.bin")
+        let deep = String(repeating: "folder/", count: 40) + "data.bin"
+        XCTAssertEqual(SteamDraft.storeName(for: .init(path: deep, size: 1), taken: []).count, 12 + 2 + 8)
+    }
+
+    func testAdopterFindsSameNamedFilesByChecksum() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("qi-dup-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let depot = dir.appendingPathComponent("depot", isDirectory: true)
+        for (path, text) in [("game.apk", "apk"), ("a/analytics.json", "{\"a\":1}"), ("b/analytics.json", "{\"b\":22}")] {
+            let url = depot.appendingPathComponent(path)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: url)
         }
+        let listed = SteamDraft.listFiles(in: [depot])
+        let urls = Dictionary(uniqueKeysWithValues: listed.map { ($0.file.path, $0.url) })
+        let one = SteamAndroidApp(appId: "1", name: "One", depots: [.init(id: "2", manifest: "3", bytes: 1)], apks: [])
+        let recipe = try SteamDraft.make(app: one, files: listed.map(\.file), package: "p", versionCode: 1, versionName: "",
+                                         target: "x1", minCommit: "") { try Hashing.sha256(of: urls[$0.path]!) }
+        let store = ContentStore(root: dir.appendingPathComponent("store", isDirectory: true))
+        let result = try Adopter(store: store).adopt(recipe: recipe, from: [depot], maxDepth: 8)
+        XCTAssertEqual(Set(result.adopted), Set(recipe.files.map(\.name)))
+        for file in recipe.files where file.role == "content-bundle" {
+            let stored = try Data(contentsOf: store.url(for: file, in: recipe))
+            let original = try Data(contentsOf: depot.appendingPathComponent(String(file.dest!.dropFirst("android-files/Android/obb/p/".count)))
+                .appendingPathComponent(file.localName ?? file.name))
+            XCTAssertEqual(stored, original)
+        }
+    }
+
+    func testDraftWithoutApkIsRefused() {
         XCTAssertThrowsError(try SteamDraft.make(app: app, files: [.init(path: "readme.txt", size: 1)], package: "p", versionCode: 1,
                                                  versionName: "", target: "x2059670", minCommit: "") { _ in "" }) { error in
             XCTAssertEqual(error as? SteamDraftError, .noApk)

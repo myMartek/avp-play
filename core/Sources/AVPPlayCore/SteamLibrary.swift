@@ -240,7 +240,6 @@ public struct SteamLibraryCache: Sendable {
 public enum SteamDraftError: Error, CustomStringConvertible, Equatable {
     case noApk
     case unreadableApk(String)
-    case duplicateName(String)
     case unsafeName(String)
     case tooManyFiles(Int)
 
@@ -251,9 +250,6 @@ public enum SteamDraftError: Error, CustomStringConvertible, Equatable {
                      "Im Android-Depot dieses Spiels bei Steam liegt kein APK, das die App erkennt.")
         case .unreadableApk(let why):
             return L("The APK from Steam can't be read: \(why)", "Das APK aus Steam lässt sich nicht lesen: \(why)")
-        case .duplicateName(let name):
-            return L("The depot contains two files named \(name) in different folders; such a game can't be prepared automatically yet.",
-                     "Das Depot enthält zwei Dateien namens \(name) in verschiedenen Ordnern; so ein Spiel lässt sich noch nicht automatisch vorbereiten.")
         case .unsafeName(let name):
             return L("The depot contains a file name the app does not accept: \(name)", "Das Depot enthält einen Dateinamen, den die App nicht annimmt: \(name)")
         case .tooManyFiles(let n):
@@ -335,10 +331,18 @@ public enum SteamDraft {
             // Weitere APKs (Testfassungen) gehören nicht zum Spiel.
             if file.name.lowercased().hasSuffix(".apk") { continue }
             guard Recipe.isSafeName(file.name) else { throw SteamDraftError.unsafeName(file.path) }
-            guard seen.insert(file.name).inserted else { throw SteamDraftError.duplicateName(file.name) }
+            // Im Bestand liegt jede Datei unter ihrem Namen. Kommt ein Name in zwei Ordnern vor (Escape Simulator:
+            // zweimal analytics.json), bekommt die zweite dort einen eigenen und heißt erst am Ziel wieder wie im Depot.
+            // Beim Übernehmen findet der Adopter sie unter dem Zielnamen und erkennt die richtige an der Prüfsumme.
+            var name = file.name, localName: String?
+            if !seen.insert(name).inserted {
+                name = storeName(for: file, taken: seen)
+                seen.insert(name)
+                localName = file.name
+            }
             let place = placement(of: file, package: package)
-            list.append(RecipeFile(name: file.name, role: place.role, id: "", size: file.size, sha256: try sha256(file), required: true,
-                                   dest: place.dest, localName: nil, locale: nil, source: source))
+            list.append(RecipeFile(name: name, role: place.role, id: "", size: file.size, sha256: try sha256(file), required: true,
+                                   dest: place.dest, localName: localName, locale: nil, source: source))
         }
         let recipe = Recipe(schema: Recipe.supportedSchema, id: identifier(appId: app.appId), title: app.name, package: package,
                             versionName: versionName, versionCode: versionCode, store: .init(appId: nil, steamAppId: app.appId),
@@ -346,6 +350,22 @@ public enum SteamDraft {
                             status: .init(playability: "untested", download: "steam", notes: nil), icon: nil, trees: nil)
         try recipe.validate()
         return recipe
+    }
+
+    /// Der Name im Bestand für eine Datei, deren Name schon vergeben ist: ihr Ordner davor (`a_b__name`), bei einem sehr
+    /// langen Weg ein Kürzel aus seiner Prüfsumme; ist auch der vergeben, mit einer Zahl dahinter.
+    static func storeName(for file: DepotFile, taken: Set<String>) -> String {
+        var folder = file.folder.replacingOccurrences(of: "/", with: "_")
+        if folder.isEmpty { folder = "root" }
+        if folder.hasPrefix(".") { folder = "_" + folder }
+        if folder.utf8.count + file.name.utf8.count > 200 { folder = String(Hashing.sha256(of: Data(file.folder.utf8)).prefix(12)) }
+        let base = "\(folder)__\(file.name)"
+        var name = base, n = 2
+        while taken.contains(name) || !Recipe.isSafeName(name) {
+            name = "\(base)-\(n)"
+            n += 1
+        }
+        return name
     }
 
     /// Alle Dateien unter den Depot-Ordnern, mit Weg relativ zum jeweiligen Depot. Verweise und Steams eigene
