@@ -10,6 +10,9 @@ downloaded that Meta does not confirm you have purchased.
 **New here?** The [user guide in the wiki](https://github.com/myMartek/avp-play/wiki) explains setup and everyday
 use step by step, in simple words – in English and German.
 
+**Questions or want to chat?** Join the [AVP Play Discord](https://discord.gg/gF5zAC8g3e) – in English, with a German channel. Every new
+release is posted there too.
+
 **Like it?** AVP Play is free and stays free. If you enjoy playing your games on the Vision Pro, you can
 [buy me a coffee](https://buymeacoffee.com/martek).
 
@@ -154,6 +157,15 @@ AVP Play is made in spare time and costs nothing to use. If you would like to sa
 <a href="https://buymeacoffee.com/martek"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="45"></a>
 
 Reports and fixes from the app help just as much – see *Community Verified* below.
+
+## Community
+
+<a href="https://discord.gg/gF5zAC8g3e"><img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white" alt="Join the AVP Play Discord" height="28"></a>
+
+The [AVP Play Discord](https://discord.gg/gF5zAC8g3e) is the place for questions, for telling others which games work, and for news. It is
+in English; German speakers have their own channel, **#deutsch**. New releases appear in **#releases** with their
+notes. Bugs still belong in [GitHub issues](https://github.com/myMartek/avp-play/issues) – a report there does
+not get lost in a chat.
 
 ## Thanks
 

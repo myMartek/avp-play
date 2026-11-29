@@ -12,6 +12,9 @@ usually impossible to tell what happened.
 
 Please do not post access tokens, account names or game files. Nobody needs them to help you.
 
+A question rather than a bug – how something works, or whether a game runs? Ask in **#help** on the
+[AVP Play Discord](https://discord.gg/gF5zAC8g3e).
+
 ## Code
 
 ```bash
