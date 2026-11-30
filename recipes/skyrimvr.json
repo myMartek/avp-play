@@ -10,11 +10,11 @@
   "target": "skyrimvr",
   "kind": "vxruntime",
   "title": "VXRuntime",
-  "minCommit": "f236938",
+  "minCommit": "9efd204",
   "source": {
    "repository": "https://github.com/myMartek/Skyrim-VR-Vision-Pro",
-   "commit": "f2369380f56f6002f5a9bb6f0225a05fa0e8598d",
-   "version": 440,
+   "commit": "9efd204f8b2532dae1afb0217983ceeee6a6195f",
+   "version": 443,
    "path": "tools/avpplay_toolchain"
   }
  },

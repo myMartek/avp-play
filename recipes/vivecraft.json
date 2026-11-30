@@ -8,7 +8,7 @@
  "store": {},
  "toolchain": {
   "target": "vivecraft",
-  "minCommit": "bdd3528"
+  "minCommit": "0ed961e"
  },
  "builder": {
   "source": {

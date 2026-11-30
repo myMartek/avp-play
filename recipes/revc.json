@@ -10,11 +10,11 @@
   "target": "revc",
   "kind": "revc",
   "title": "reVC",
-  "minCommit": "14c91d3",
+  "minCommit": "a89bf0f",
   "source": {
    "repository": "https://github.com/myMartek/revc-visionos-app",
-   "commit": "14c91d3b915673728f891d431814b3119c61d54b",
-   "version": 84,
+   "commit": "a89bf0f5884034ef159e4b1b2bdaedf0ad09c68c",
+   "version": 87,
    "path": "tools/avpplay_toolchain"
   }
  },
