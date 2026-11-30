@@ -10,11 +10,11 @@
   "target": "halflife",
   "kind": "lambdavision",
   "title": "LambdaVision",
-  "minCommit": "5b2fe90",
+  "minCommit": "9bd7a34",
   "source": {
    "repository": "https://github.com/myMartek/halflife-visionos",
-   "commit": "5b2fe905ea005a076d39ec0f59eb651f592a03e0",
-   "version": 339,
+   "commit": "9bd7a349ef2d92819d59315ded9a5674d1d81956",
+   "version": 341,
    "path": "tools/avpplay_toolchain"
   }
  },

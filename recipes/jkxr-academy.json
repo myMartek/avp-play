@@ -10,11 +10,11 @@
   "target": "jkxr-academy",
   "kind": "jkxr",
   "title": "JKXR",
-  "minCommit": "137a9f7",
+  "minCommit": "763fd66",
   "source": {
    "repository": "https://github.com/myMartek/JKXR",
-   "commit": "137a9f7827ee7d2e2f938f51585b2254a03e8d7d",
-   "version": 705,
+   "commit": "763fd663bbad00c146a49dda592f1e5ea35c521f",
+   "version": 710,
    "path": "tools/avpplay_toolchain"
   }
  },
