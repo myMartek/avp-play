@@ -249,15 +249,18 @@ struct MoreGames: View {
     }
 }
 
-/// Die Frage nach einer Installation: Wie läuft es? Ein Klick, auf Wunsch ein Satz dazu.
+/// Die Frage nach einer Installation: Wie läuft es? Ein Klick, auf Wunsch ein Satz dazu. Auch ohne Installation:
+/// Gerade ein Spiel, das schon beim Installieren scheitert, braucht eine Meldung – auf Wunsch mit dem Fehler dazu.
 struct FeedbackBox: View {
     @EnvironmentObject var model: AppModel
     let game: Game
     @State private var comment = ""
     @State private var showFix = false
+    @State private var withProblem = true
 
     var body: some View {
-        GroupBox(L("How does it run?", "Wie läuft es?")) {
+        let problem = model.installProblem(game)
+        GroupBox(game.installed ? L("How does it run?", "Wie läuft es?") : L("Report how it went", "Rückmeldung geben")) {
             VStack(alignment: .leading, spacing: 8) {
                 if !model.canSendFeedback(game) {
                     // Sonderapps kennt der Katalog nicht, und ohne Katalog gibt es keinen Empfänger.
@@ -272,33 +275,55 @@ struct FeedbackBox: View {
                     Label(L("You reported: \(FeedbackBox.label(sent)). Thank you.", "Du hast gemeldet: \(FeedbackBox.label(sent)). Danke."), systemImage: "checkmark.circle")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(L("Tell everyone how this build runs on your Vision Pro – the label of a game follows these reports. Sent are the game, its build, the versions of app and toolchain, and your answer – nothing about you or your device.",
-                           "Sag allen, wie dieser Build auf deiner Vision Pro läuft – das Kennzeichen eines Spiels richtet sich nach diesen Meldungen. Gesendet werden das Spiel, sein Build, die Versionen von App und Toolchain und deine Antwort – nichts über dich oder dein Gerät."))
+                    Text(game.installed
+                         ? L("Tell everyone how this build runs on your Vision Pro – the label of a game follows these reports. Sent are the game, its build, the versions of app and toolchain, and your answer – nothing about you or your device.",
+                             "Sag allen, wie dieser Build auf deiner Vision Pro läuft – das Kennzeichen eines Spiels richtet sich nach diesen Meldungen. Gesendet werden das Spiel, sein Build, die Versionen von App und Toolchain und deine Antwort – nichts über dich oder dein Gerät.")
+                         : L("The game is not on your Vision Pro right now – you can report anyway: if it can't even be installed, or if you played it before. The label of a game follows these reports. Sent are the game, its build, the versions of app and toolchain, and your answer – nothing about you or your device.",
+                             "Das Spiel ist gerade nicht auf deiner Vision Pro – melden kannst du trotzdem: wenn es sich schon nicht installieren lässt oder wenn du es vorher gespielt hast. Das Kennzeichen eines Spiels richtet sich nach diesen Meldungen. Gesendet werden das Spiel, sein Build, die Versionen von App und Toolchain und deine Antwort – nichts über dich oder dein Gerät."))
                         .font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     TextField(L("A sentence about it, if you like", "Ein Satz dazu, wenn du magst"), text: $comment, axis: .vertical)
                         .textFieldStyle(.roundedBorder).lineLimit(1...3)
+                    if let problem {
+                        Toggle(isOn: $withProblem) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("Send the last error message along", "Die letzte Fehlermeldung mitschicken"))
+                                Text(problem).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .toggleStyle(.checkbox)
+                    }
+                    let text = AppModel.feedbackComment(comment, problem: withProblem ? problem : nil)
                     HStack {
-                        Button(L("It works", "Es läuft")) { model.sendFeedback(game, result: .works, comment: comment) }
-                        Button(L("It starts, with problems", "Es startet, mit Problemen")) { model.sendFeedback(game, result: .problems, comment: comment) }
-                        Button(L("It does not start", "Es startet nicht")) { model.sendFeedback(game, result: .fails, comment: comment) }
+                        Button(L("It works", "Es läuft")) { model.sendFeedback(game, result: .works, comment: text) }
+                        Button(L("It starts, with problems", "Es startet, mit Problemen")) { model.sendFeedback(game, result: .problems, comment: text) }
+                        Button(game.installed ? L("It does not start", "Es startet nicht")
+                                              : L("It does not install or start", "Lässt sich nicht installieren oder starten")) {
+                            model.sendFeedback(game, result: .fails, comment: text)
+                        }
                     }
                 }
-                Divider()
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("Not working? Let an AI assistant try to fix it.", "Läuft nicht? Lass einen KI-Assistenten versuchen, es zu reparieren."))
-                        Text(L("The app writes the task for it; a working fix can go to the project for review.",
-                               "Die App schreibt den Auftrag dafür; ein funktionierender Fix kann zur Prüfung an das Projekt gehen."))
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button(L("Fix with AI …", "Mit KI reparieren …")) { showFix = true }
-                }
+                if game.installed { fixWithAI }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(6)
         }
         .sheet(isPresented: $showFix) { FixSheet(game: game).environmentObject(model) }
+    }
+
+    /// Ein KI-Assistent braucht einen Bau, an dem er arbeiten kann; ohne Installation bleibt es bei der Meldung.
+    @ViewBuilder private var fixWithAI: some View {
+        Divider()
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("Not working? Let an AI assistant try to fix it.", "Läuft nicht? Lass einen KI-Assistenten versuchen, es zu reparieren."))
+                Text(L("The app writes the task for it; a working fix can go to the project for review.",
+                       "Die App schreibt den Auftrag dafür; ein funktionierender Fix kann zur Prüfung an das Projekt gehen."))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(L("Fix with AI …", "Mit KI reparieren …")) { showFix = true }
+        }
     }
 
     static func label(_ result: String) -> String {
@@ -900,7 +925,8 @@ struct GameDetail: View {
 
                 if game.recipe.source != nil { OfflineBox(game: game) }
 
-                if game.installed { FeedbackBox(game: game) }
+                // Auch ohne Installation: Wer schon beim Installieren scheitert, soll das melden können.
+                if game.installed || model.canSendFeedback(game) { FeedbackBox(game: game) }
 
                 GroupBox(L("Good to Know", "Gut zu wissen")) {
                     VStack(alignment: .leading, spacing: 8) {

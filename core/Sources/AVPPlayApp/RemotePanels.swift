@@ -318,8 +318,9 @@ extension AppModel {
             sections.append(remoteWorkshopSection(game))
         }
 
-        // Rückmeldung
-        if game.installed, canSendFeedback(game) {
+        // Rückmeldung – auch ohne Installation, etwa wenn sie schon scheitert; dann geht der letzte Fehler mit.
+        if canSendFeedback(game) {
+            let problem = installProblem(game)
             var items: [Item] = []
             if game.status.builtWith?.modified == true {
                 items.append(Item(id: "feedback-modified", kind: .text, title: "",
@@ -331,11 +332,17 @@ extension AppModel {
             } else {
                 let prompt = L("A sentence about it, if you like", "Ein Satz dazu, wenn du magst")
                 for result in CatalogFeedback.Result.allCases {
-                    items.append(Item(id: "feedback:\(result.rawValue)", kind: .action, title: FeedbackBox.label(result.rawValue).capitalizedFirst,
-                                      prompt: prompt))
+                    let label = !game.installed && result == .fails ? L("It does not install or start", "Lässt sich nicht installieren oder starten")
+                                                                    : FeedbackBox.label(result.rawValue).capitalizedFirst
+                    items.append(Item(id: "feedback:\(result.rawValue)", kind: .action, title: label, prompt: prompt))
+                }
+                if let problem {
+                    items.append(Item(id: "feedback-problem", kind: .text, title: "",
+                                      detail: L("Sent along: the last error message – \(problem)", "Wird mitgeschickt: die letzte Fehlermeldung – \(problem)"),
+                                      style: .secondary))
                 }
             }
-            sections.append(RemoteSection(id: "feedback", title: L("How does it run?", "Wie läuft es?"),
+            sections.append(RemoteSection(id: "feedback", title: game.installed ? L("How does it run?", "Wie läuft es?") : L("Report how it went", "Rückmeldung geben"),
                                           footer: L("The label of a game follows these reports. Sent are the game, its build, the versions of app and toolchain, and your answer.",
                                                     "Das Kennzeichen eines Spiels richtet sich nach diesen Meldungen. Gesendet werden das Spiel, sein Build, die Versionen von App und Toolchain und deine Antwort."),
                                           items: items))
@@ -844,7 +851,7 @@ extension AppModel {
         case "checkPurchase": checkPurchase(game)
         case _ where item.hasPrefix("feedback:"):
             guard let result = CatalogFeedback.Result(rawValue: String(item.dropFirst(9))) else { return nil }
-            sendFeedback(game, result: result, comment: value ?? "")
+            sendFeedback(game, result: result, comment: AppModel.feedbackComment(value ?? "", problem: installProblem(game)))
         default: break
         }
         return nil

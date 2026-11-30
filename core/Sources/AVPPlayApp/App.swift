@@ -484,6 +484,13 @@ enum Snapshot {
             await pause(2)
             waited = 0
             while model.preparing.contains(id) || model.refreshing, waited < 90 { await pause(0.5); waited += 0.5 }
+            #if DEBUG
+            // `--prepare-note <Text>`: so tun, als sei das Nachschlagen oder Laden mit diesem Hinweis stehen geblieben –
+            // für Bilder der Rückmeldung eines Spiels, das sich nicht installieren lässt.
+            if let n = CommandLine.arguments.firstIndex(of: "--prepare-note"), n + 1 < CommandLine.arguments.count {
+                model.prepareNote[id] = CommandLine.arguments[n + 1]
+            }
+            #endif
             await pause(1.5)
             capture("2-spiel-\(id)", dir)
             try? "Hinweis: \(model.prepareNote[id] ?? "-")\nDateien: \(model.allGames.first { $0.id == id }?.recipe.files.map { "\($0.role) \($0.name)" } ?? [])\n"

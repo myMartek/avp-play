@@ -499,6 +499,34 @@ extension AppModel {
         return game.recipe.catalogAppId != nil
     }
 
+    /// Was beim letzten Versuch mit einem Spiel schiefging, das nicht auf der Vision Pro ist: der Fehler seines
+    /// jüngsten Auftrags, falls der gescheitert ist, sonst der Hinweis vom Nachschlagen oder Laden. Für eine
+    /// Rückmeldung, wenn es sich schon nicht installieren lässt; ohne Benutzerordner, Gerät und Team.
+    func installProblem(_ game: Game) -> String? {
+        guard !game.installed, !preparing.contains(game.id), !isBusy(game.id) else { return nil }
+        var text: String?
+        if let job = jobs.filter({ $0.recipe.id == game.id }).max(by: { $0.updated < $1.updated }), job.state == .failed {
+            text = job.failure
+        }
+        if text == nil { text = prepareNote[game.id] }
+        guard let raw = text?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        var hide = [teamId]
+        if let name = device?.name { hide.append(name) }
+        if let udid = device?.udid { hide.append(udid) }
+        let clean = Redaction.anonymize(raw, alsoHide: hide.filter { !$0.isEmpty })
+            .unicodeScalars.filter { $0 == "\n" || !CharacterSet.controlCharacters.contains($0) }
+        return String(String.UnicodeScalarView(clean).prefix(600))
+    }
+
+    /// Der Kommentar einer Rückmeldung zu einem nicht installierten Spiel: erst der Satz des Nutzers, dann – wenn er es
+    /// mitschicken will – der Fehler, an dem es hängen blieb. Gekürzt wird hinten, der Satz bleibt also ganz.
+    static func feedbackComment(_ comment: String, problem: String?) -> String {
+        let own = comment.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let problem, !problem.isEmpty else { return own }
+        let line = L("Not installed. Last error: \(problem)", "Nicht installiert. Letzter Fehler: \(problem)")
+        return own.isEmpty ? line : "\(own)\n\n\(line)"
+    }
+
     func sendFeedback(_ game: Game, result: CatalogFeedback.Result, comment: String) {
         guard canSendFeedback(game) else { return }
         let steamApp = game.recipe.source == .steam ? game.recipe.store.steamAppId : nil
