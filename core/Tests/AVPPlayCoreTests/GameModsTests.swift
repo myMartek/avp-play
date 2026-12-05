@@ -65,6 +65,9 @@ final class GameModsTests: XCTestCase {
         XCTAssertNil(GameModsFetch.sentence(for: .total(0), source: "Nexus Mods", usesKey: false))
         XCTAssertTrue(GameModsFetch.sentence(for: .total(6), source: "Nexus Mods", usesKey: false)!.contains("Nexus Mods"))
         XCTAssertNotEqual(GameModsFetch.sentence(for: .total(6), source: "N", usesKey: false), GameModsFetch.sentence(for: .total(6), source: "N", usesKey: true))
+        // Issue 163: Safari's auto-unpack leaves a folder the md5 check cannot take; the browser path says so up front.
+        XCTAssertTrue(GameModsFetch.sentence(for: .total(6), source: "N", usesKey: false)!.contains("Safari"))
+        XCTAssertFalse(GameModsFetch.sentence(for: .total(6), source: "N", usesKey: true)!.contains("Safari"))
         XCTAssertTrue(GameModsFetch.sentence(for: .need(name: "VRIK", page: "https://example.invalid/p"), source: "N", usesKey: false)!.contains("https://example.invalid/p"))
     }
 

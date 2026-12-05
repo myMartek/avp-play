@@ -153,8 +153,8 @@ public enum GameModsFetch {
             guard n > 0 else { return nil }
             return usesKey
                 ? L("Mods: \(n) files come from \(source), with your key.", "Mods: \(n) Dateien kommen von \(source), mit deinem Schlüssel.")
-                : L("Mods: \(n) files come from \(source). AVP Play opens each download page in your browser; click “Manual download”, then “Slow download” there. The file is picked up from your Downloads folder.",
-                    "Mods: \(n) Dateien kommen von \(source). AVP Play öffnet jede Download-Seite in deinem Browser; klicke dort auf „Manual download“ und dann auf „Slow download“. Die Datei wird aus deinem Downloads-Ordner übernommen.")
+                : L("Mods: \(n) files come from \(source). AVP Play opens each download page in your browser; click “Manual download”, then “Slow download” there. The file is picked up from your Downloads folder. It has to stay a packed file (ZIP, 7z or RAR): if Safari unpacks downloads by itself, turn off “Open ‘safe’ files after downloading” in Safari › Settings › General first (an unpacked folder cannot be checked and is not picked up).",
+                    "Mods: \(n) Dateien kommen von \(source). AVP Play öffnet jede Download-Seite in deinem Browser; klicke dort auf „Manual download“ und dann auf „Slow download“. Die Datei wird aus deinem Downloads-Ordner übernommen. Sie muss eine gepackte Datei bleiben (ZIP, 7z oder RAR): Entpackt Safari Downloads von selbst, schalte vorher in Safari › Einstellungen › Allgemein „Sichere Dateien nach dem Laden öffnen“ aus (ein entpackter Ordner kann nicht geprüft werden und wird nicht übernommen).")
         case .have(let name, _):
             return L("Mods: \(name) is here.", "Mods: \(name) ist da.")
         case .need(let name, let page):
