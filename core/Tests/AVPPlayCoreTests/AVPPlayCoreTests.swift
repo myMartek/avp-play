@@ -47,7 +47,9 @@ final class RecipeTests: XCTestCase {
         let byHand: Set<String> = ["alyx", "batman", "beatsaber140", "csvr", "doom3quest", "halflife", "hl2", "jkxr-academy", "jkxr-outcast", "moss", "portal", "revc", "skyrimvr", "vivecraft", "walkabout", "wrath2"]
         XCTAssertTrue(ids.isSuperset(of: byHand))
         for recipe in all where !byHand.contains(recipe.id) {
-            XCTAssertEqual(recipe.id, recipe.store.appId.map(DraftRecipe.identifier(appId:)), "\(recipe.id)")
+            // (a verified Steam draft carries the Steam key instead, `steam-<Steam app id>`)
+            XCTAssertEqual(recipe.id, recipe.store.appId.map(DraftRecipe.identifier(appId:))
+                ?? recipe.store.steamAppId.flatMap(SteamCatalogGame.serviceKey(steamAppId:)), "\(recipe.id)")
             // verified or community-confirmed; anything else does not belong in the shipped recipes
             XCTAssertTrue(["verified", "community"].contains(recipe.status.playability),
                           "\(recipe.id): \(recipe.status.playability)")
