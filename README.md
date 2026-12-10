@@ -179,6 +179,8 @@ not get lost in a chat.
 - **[naldo29](https://github.com/naldo29)**, who ported the Beat Saber mods to the Vision Pro
   ([beat-saber-with-custom-song-support](https://github.com/naldo29/beat-saber-with-custom-song-support)), and the
   **Beat Saber modding community**, whose mods it runs – each named in [THIRD-PARTY.md](THIRD-PARTY.md#beat-saber-mods).
+- **[zb1ackcat](https://github.com/zb1ackcat)** for running a large Beat Saber mod set (Chroma, Noodle and 47 more)
+  on the headset and the toolchain fixes it needed ([issue 165](https://github.com/myMartek/avp-play/issues/165)).
 - **[kavardev](https://github.com/kavardev)** for the Digital Crown work
   ([issue 110](https://github.com/myMartek/avp-play/issues/110)): a game that ends at once on a crown press,
   controllers that come back after a system interruption, and progressive immersion – a per-game switch that
