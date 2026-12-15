@@ -231,6 +231,20 @@ public struct DeviceControl: Sendable {
                      "--domain-identifier", bundle, "--source", source, "--destination", local.path])
     }
 
+    /// Die Absturz- und Diagnoseberichte des Geräts (die Ablage, die auch Xcode zeigt), ohne Unterordner.
+    public func crashReports(device: Device) throws -> [RemoteFile] {
+        guard let data = try? json(["device", "info", "files", "--device", device.udid, "--domain-type", "systemCrashLogs",
+                                    "--no-recurse"]) else { return [] }
+        return try DeviceControl.parseFiles(data)
+    }
+
+    /// Holt einen dieser Berichte auf den Mac. Auf dem Gerät ändert das nichts.
+    public func copyCrashReport(from device: Device, name: String, to local: URL) throws {
+        try FileManager.default.createDirectory(at: local.deletingLastPathComponent(), withIntermediateDirectories: true)
+        _ = try run(["device", "copy", "from", "--device", device.udid, "--domain-type", "systemCrashLogs",
+                     "--source", name, "--destination", local.path])
+    }
+
     private func json(_ args: [String]) throws -> Data {
         let out = FileManager.default.temporaryDirectory.appendingPathComponent("qi-devicectl-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: out) }
