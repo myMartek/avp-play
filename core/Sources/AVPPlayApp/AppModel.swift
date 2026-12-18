@@ -595,6 +595,9 @@ final class AppModel: ObservableObject {
     @Published var saveSnapshots: [String: SaveSnapshot] = [:]
     @Published var savesBusy: Set<String> = []
     @Published var savesNote: [String: String] = [:]
+    @Published var logsBusy: Set<String> = []
+    @Published var logsNote: [String: String] = [:]
+    @Published var logsZip: [String: URL] = [:]
     /// Welche Spiele bei der letzten Nachfrage auf dem Headset liefen – endet eines, werden seine Spielstände geholt.
     var runningGames: Set<String> = []
     var saveWatch: Task<Void, Never>?

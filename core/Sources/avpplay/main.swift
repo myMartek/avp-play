@@ -146,6 +146,7 @@ avpplay – command line for the AVP Play core library
   avpplay stage <id>                           only copy missing data and add-on content (no build)
   avpplay renew [--dry-run] [--force <id>]     sign installed games again whose signature runs out soon (what the background service does)
   avpplay saves [<id> …] [--saves <folder>]    fetch the saved games of installed games from the Vision Pro to this Mac (nothing changes on the device)
+  avpplay logs <id> [--to <folder>]           the game's log and its crash reports from the Vision Pro as one zip (nothing changes on the device)
   avpplay saves <id> --restore                 put the newest copy back on the Vision Pro, replacing what is there (which is fetched first)
   avpplay servers <id> [add <address> [--name <name>] [--admin-stdin] | remove <address> | push]
   avpplay remote install --team <id> [--handover [--with-token] [--with-parts <game>]] [--tag <vX.Y.Z>] [--from <source folder>] [--prefix <prefix>] [--bundle-id <id>]
@@ -252,6 +253,7 @@ avpplay – Kommandozeile zur Kern-Bibliothek von AVP Play
   avpplay stage <id>                           nur Daten und Zusatzinhalte ergänzend kopieren (ohne Build)
   avpplay renew [--dry-run] [--force <id>]     installierte Spiele neu signieren, deren Signatur bald abläuft (was der Hintergrunddienst tut)
   avpplay saves [<id> …] [--saves <Ordner>]    Spielstände installierter Spiele von der Vision Pro auf den Mac holen (auf dem Gerät ändert sich nichts)
+  avpplay logs <id> [--to <Ordner>]           Protokoll und Absturzberichte eines Spiels von der Vision Pro als eine Zip-Datei (auf dem Gerät ändert sich nichts)
   avpplay saves <id> --restore                 den neuesten Stand auf die Vision Pro zurückspielen; ersetzt, was dort liegt (das wird vorher geholt)
   avpplay servers <id> [add <Adresse> [--name <Name>] [--admin-stdin] | remove <Adresse> | push]
   avpplay remote install --team <ID> [--handover [--with-token] [--with-parts <Spiel>]] [--tag <vX.Y.Z>] [--from <Quellordner>] [--prefix <Präfix>] [--bundle-id <Kennung>]
@@ -1407,6 +1409,22 @@ case "renew":
         ? L("Nothing is due (\(report.known) installation(s) with a known date).", "Nichts fällig (\(report.known) Installation(en) mit bekanntem Datum).")
         : L("\(report.outcomes.count) due: \(report.outcomes.filter { $0.result == .renewed }.count) renewed, \(report.outcomes.filter { $0.result == .failed }.count) failed, the rest not tried.",
             "\(report.outcomes.count) fällig: \(report.outcomes.filter { $0.result == .renewed }.count) erneuert, \(report.outcomes.filter { $0.result == .failed }.count) gescheitert, der Rest nicht versucht."))
+
+case "logs":
+    // Die Protokolle eines Spiels als Zip-Datei: was die Oberfläche mit „Spielprotokoll sichern …“ tut.
+    guard o.positional.count == 2 else { fail(L("Usage: avpplay logs <id> [--device <UDID>] [--to <folder>]", "Aufruf: avpplay logs <id> [--device <UDID>] [--to <Ordner>]")) }
+    let known = Renewal.recipes(bundled: recipesDirectory(o), drafts: DataLocation.base.appendingPathComponent("drafts", isDirectory: true))
+    guard let r = known.first(where: { $0.id == o.positional[1] }) else { fail(L("No recipe by that name.", "Kein Rezept mit diesem Namen.")) }
+    let to = o.value("to").map { URL(fileURLWithPath: $0, isDirectory: true) }
+        ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    do {
+        let result = try GameLogs.collect(recipe: r, store: contentStore(o), prefix: nil, preferredDevice: o.value("device"),
+                                          appVersion: "CLI", toolchain: nil, into: to)
+        print(result.zip.path)
+        for f in result.files { print("  " + f) }
+    } catch {
+        fail("\(error)")
+    }
 
 case "saves":
     // Holt Spielstände – aller installierten Spiele oder der genannten. Was die Oberfläche von selbst tut.

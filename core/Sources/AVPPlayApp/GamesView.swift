@@ -917,6 +917,8 @@ struct GameDetail: View {
 
                 if model.hasSaves(game), game.installed || model.saveSnapshots[game.id] != nil { SavesBox(game: game) }
 
+                if game.installed { GameLogsBox(game: game) }
+
                 if !languageFiles.isEmpty || game.recipe.addons != nil || !extras.isEmpty { optionalContent }
 
                 if game.recipe.workshop != nil, game.prepared { WorkshopBox(game: game) }
