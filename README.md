@@ -213,7 +213,8 @@ not get lost in a chat.
   builds Half-Life with that project and only adds the way in: the files from your own Steam purchase, the start
   window of its other games, the PS VR2 Sense controllers, and each eye drawn from its true pose – named in
   [THIRD-PARTY.md](THIRD-PARTY.md#half-life-through-lambdavision).
-- **Everyone who sent in a fix or a report** – the *Community Verified* games are their work.
+- **Everyone who sent in a fix or a report** – the *Community Verified* games are their work,
+  Thief VR most recently.
 
 ## Legal
 
