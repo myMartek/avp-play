@@ -214,7 +214,7 @@ not get lost in a chat.
   window of its other games, the PS VR2 Sense controllers, and each eye drawn from its true pose – named in
   [THIRD-PARTY.md](THIRD-PARTY.md#half-life-through-lambdavision).
 - **Everyone who sent in a fix or a report** – the *Community Verified* games are their work,
-  The Room VR and Cubism with bare hands most recently.
+  the solo campaign of Spatial Ops most recently.
 
 ## Legal
 
