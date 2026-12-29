@@ -407,10 +407,10 @@ public enum DraftRecipe {
             list.append(RecipeFile(name: file.name, role: isMain ? "main-obb" : "content-bundle", id: file.id, size: nil, sha256: nil,
                                    required: true, dest: dest, localName: nil, locale: nil, source: nil))
         }
-        let recipe = Recipe(schema: Recipe.supportedSchema, id: identifier(appId: appId), title: title, package: package,
-                            versionName: build.version, versionCode: build.versionCode, store: .init(appId: appId),
-                            toolchain: .init(target: target, minCommit: minCommit), files: list, addons: nil,
-                            status: .init(playability: "untested", download: "listed", notes: nil), icon: nil, trees: nil)
+        let recipe = withKnownContent(Recipe(schema: Recipe.supportedSchema, id: identifier(appId: appId), title: title, package: package,
+                                             versionName: build.version, versionCode: build.versionCode, store: .init(appId: appId),
+                                             toolchain: .init(target: target, minCommit: minCommit), files: list, addons: nil,
+                                             status: .init(playability: "untested", download: "listed", notes: nil), icon: nil, trees: nil))
         try recipe.validate()
         return recipe
     }
