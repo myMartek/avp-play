@@ -551,7 +551,7 @@ public struct RecipeStore: Sendable {
     }
 
     public func load(url: URL) throws -> Recipe {
-        let recipe = try JSONDecoder().decode(Recipe.self, from: Data(contentsOf: url))
+        let recipe = DraftRecipe.withKnownContent(try JSONDecoder().decode(Recipe.self, from: Data(contentsOf: url)))
         try recipe.validate()
         return recipe
     }
