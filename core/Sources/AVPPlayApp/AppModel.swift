@@ -595,6 +595,9 @@ final class AppModel: ObservableObject {
     @Published var saveSnapshots: [String: SaveSnapshot] = [:]
     @Published var savesBusy: Set<String> = []
     @Published var savesNote: [String: String] = [:]
+    /// Der Helfer, der Steam-Tickets zum Spiel auf der Vision Pro bringt: für welches Spiel, und wie weit er ist.
+    @Published var steamTicket: (game: String, state: SteamTicketHelper.State)?
+    var steamTicketProcess: SteamTicketProcess?
     @Published var logsBusy: Set<String> = []
     @Published var logsNote: [String: String] = [:]
     @Published var logsZip: [String: URL] = [:]

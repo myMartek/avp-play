@@ -213,6 +213,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func applicationWillTerminate(_ notification: Notification) {
         AppDelegate.model.closeAllLogs()
+        // Er räumt danach noch allein auf: nimmt das Ticket von der Vision Pro und meldet es bei Steam ab.
+        AppDelegate.model.steamTicketProcess?.stop()
     }
 }
 

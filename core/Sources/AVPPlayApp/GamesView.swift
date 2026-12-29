@@ -923,6 +923,8 @@ struct GameDetail: View {
 
                 if game.recipe.workshop != nil, game.prepared { WorkshopBox(game: game) }
 
+                if SteamTicketHelper.applies(to: game.recipe), game.installed { SteamTicketBox(game: game) }
+
                 if game.recipe.servers != nil { ServerListBox(game: game) }
 
                 if game.recipe.source != nil { OfflineBox(game: game) }
