@@ -215,6 +215,8 @@ not get lost in a chat.
   [THIRD-PARTY.md](THIRD-PARTY.md#half-life-through-lambdavision).
 - **Everyone who sent in a fix or a report** – the *Community Verified* games are their work,
   Puzzling Places from the Meta Store most recently.
+  [qualiaware](https://github.com/qualiaware) sent the patches that give The Thrill of the Fight 2 its sound and
+  let Maestro start without its add-ons.
 
 ## Legal
 
