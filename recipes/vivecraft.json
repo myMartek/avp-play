@@ -3,8 +3,8 @@
  "id": "vivecraft",
  "title": "Minecraft: Java Edition (Vivecraft)",
  "package": "minecraft-java-vivecraft",
- "versionName": "26.3",
- "versionCode": 260301,
+ "versionName": "26.4.1",
+ "versionCode": 260401,
  "store": {},
  "toolchain": {
   "target": "vivecraft",
@@ -13,7 +13,7 @@
  "builder": {
   "source": {
    "repository": "https://github.com/myMartek/vivecraft-visionos",
-   "commit": "acdb8821966db7b8aa9ec5b1e38e545078e0c4c1",
+   "commit": "9e3c56fe1d01188e005f1d5dd0da0ca4b68b9aaa",
    "version": 1
   },
   "notes": [
@@ -55,7 +55,7 @@
  "icon": {
   "archive": {
    "icon": "assets/objects/f0/f00657542252858a721e715a2e888a9226404e35",
-   "background": "assets/objects/6a/6a84d4afab797aaf9f6ad283ebcd5899493c5c64",
+   "background": "assets/objects/47/479543f53a23f5efc73f0e5791fc21611a90095b",
    "origin": "https://resources.download.minecraft.net"
   }
  },
@@ -64,8 +64,8 @@
   "download": "special",
   "notes": [
    {
-    "en": "Special app: neither a Meta Store title nor a Steam game. This is Minecraft: Java Edition 26.3 with the VR mod Vivecraft, translated ahead of time into a program for Apple's chips. The port to the Vision Pro is “vivecraft-visionos” by rebelancap; the app around it is built with Klepton.",
-    "de": "Sonderapp: weder ein Titel aus dem Meta-Store noch ein Steam-Spiel. Das ist Minecraft: Java Edition 26.3 mit der VR-Mod Vivecraft, vorab in ein Programm für Apples Chips übersetzt. Die Portierung auf die Vision Pro ist „vivecraft-visionos“ von rebelancap; die App darum wird mit Klepton gebaut."
+    "en": "Special app: neither a Meta Store title nor a Steam game. This is Minecraft: Java Edition 26.4.1 with the VR mod Vivecraft, translated ahead of time into a program for Apple's chips. The port to the Vision Pro is “vivecraft-visionos” by rebelancap; the app around it is built with Klepton.",
+    "de": "Sonderapp: weder ein Titel aus dem Meta-Store noch ein Steam-Spiel. Das ist Minecraft: Java Edition 26.4.1 mit der VR-Mod Vivecraft, vorab in ein Programm für Apples Chips übersetzt. Die Portierung auf die Vision Pro ist „vivecraft-visionos“ von rebelancap; die App darum wird mit Klepton gebaut."
    },
    {
     "en": "Nothing of the game is distributed by this project. The game's parts are built on your own Mac from what Mojang's servers deliver, and they stay on this Mac and your headset.",
@@ -80,8 +80,12 @@
     "de": "Nach der Installation wird nichts auf die Vision Pro kopiert: Die Dateien des Spiels stecken in seiner App."
    },
    {
-    "en": "Played by the project on an Apple Vision Pro M5 in November 2026, with a paid Apple Developer account. First with the game parts of the port's release 1.0.3, then with parts built on a Mac by the builder named here: installed by AVP Play, it started into a world, kept its sound with the start window closed, ended with the Digital Crown and started again. The creative inventory opened (left controller, triangle), and Quit Game closed the app.",
-    "de": "Vom Projekt im November 2026 auf einer Apple Vision Pro M5 gespielt, mit einem bezahlten Apple-Entwicklerkonto. Zuerst mit den Spielteilen aus dem Release 1.0.3 der Portierung, dann mit Teilen, die das hier genannte Bauwerkzeug auf einem Mac gebaut hat: von AVP Play installiert, startete es bis in eine Welt, behielt den Ton bei geschlossenem Startfenster, endete mit der Digital Crown und startete erneut. Das Kreativ-Inventar öffnete sich (linker Controller, Dreieck), und „Spiel beenden“ schloss die App."
+    "en": "Worlds from Minecraft 26.3 come along: at the first start of the new version the game app copies every player's worlds and settings. Minecraft upgrades the copy when you open it; an upgraded world cannot go back, the 26.3 copy stays untouched in the app. To play on a server, the server has to run the same version.",
+    "de": "Welten aus Minecraft 26.3 kommen mit: Beim ersten Start der neuen Version kopiert die Spiel-App die Welten und Einstellungen jedes Spielers. Minecraft hebt die Kopie an, wenn du sie öffnest; eine angehobene Welt kann nicht zurück, die 26.3-Fassung bleibt unberührt in der App. Um auf einem Server zu spielen, muss der Server dieselbe Version haben."
+   },
+   {
+    "en": "Played by the project on an Apple Vision Pro M5 in November 2026, with a paid Apple Developer account and Minecraft 26.3. First with the game parts of the port's release 1.0.3, then with parts built on a Mac by the builder named here: installed by AVP Play, it started into a world, kept its sound with the start window closed, ended with the Digital Crown and started again. The creative inventory opened (left controller, triangle), and Quit Game closed the app.",
+    "de": "Vom Projekt im November 2026 auf einer Apple Vision Pro M5 gespielt, mit einem bezahlten Apple-Entwicklerkonto und Minecraft 26.3. Zuerst mit den Spielteilen aus dem Release 1.0.3 der Portierung, dann mit Teilen, die das hier genannte Bauwerkzeug auf einem Mac gebaut hat: von AVP Play installiert, startete es bis in eine Welt, behielt den Ton bei geschlossenem Startfenster, endete mit der Digital Crown und startete erneut. Das Kreativ-Inventar öffnete sich (linker Controller, Dreieck), und „Spiel beenden“ schloss die App."
    },
    {
     "en": "With a free Apple account the app is built without one memory permission Apple does not grant to free accounts (extended virtual addressing), like every Klepton game. Whether the game runs then has not been tried.",
